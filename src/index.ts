@@ -1,56 +1,57 @@
-import { defineWebApplication, Extension, AppMenuItemExtension } from '@opencloud-eu/web-pkg'
-import { urlJoin } from '@opencloud-eu/web-client'
+import {
+  AppWrapperRoute,
+  defineWebApplication,
+  type ApplicationInformation
+} from '@opencloud-eu/web-pkg'
 import '@opencloud-eu/extension-sdk/tailwind.css'
 import { RouteRecordRaw } from 'vue-router'
-import { computed } from 'vue'
 import { useGettext } from 'vue3-gettext'
+import App from './App.vue'
+
+export const applicationId = 'office-viewer'
 
 export default defineWebApplication({
   setup() {
     const { $gettext } = useGettext()
 
-    const appInfo = {
-      id: 'office-viewer',
-      name: $gettext('Skeleton'),
-      icon: 'cup',
-      color: '#622a0f'
-    }
-
     const routes: RouteRecordRaw[] = [
       {
-        path: '/',
-        redirect: `/${appInfo.id}/hello`
-      },
-      {
-        path: '/hello',
-        name: 'hello',
-        component: () => import('./views/HelloView.vue'),
+        path: '/:driveAliasAndItem(.*)?',
+        name: applicationId,
+        component: AppWrapperRoute(App, {
+          applicationId,
+          fileContentOptions: { responseType: 'arraybuffer' },
+          // Viewer only - nothing here may ever write back into the file.
+          disableAutoSave: true
+        }),
         meta: {
-          authContext: 'user',
-          title: $gettext('Hello')
+          authContext: 'hybrid',
+          title: $gettext('Word Viewer'),
+          patchCleanPath: true
         }
       }
     ]
 
-    const extensions = computed<Extension[]>(() => {
-      const menuItems: AppMenuItemExtension[] = [
+    const appInfo: ApplicationInformation = {
+      id: applicationId,
+      name: $gettext('Word Viewer'),
+      icon: 'file-text-line',
+      color: '#2b579a',
+      // Makes this app the opener for .docx files in the files view.
+      extensions: [
         {
-          // registers a menu item for the app switcher
-          id: `app.${appInfo.id}.menuItem`,
-          type: 'appMenuItem',
-          label: () => appInfo.name,
-          color: appInfo.color,
-          icon: appInfo.icon,
-          path: urlJoin(appInfo.id)
+          extension: 'docx',
+          mimeType:
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          routeName: applicationId,
+          icon: { name: 'file-text-line', fillType: 'fill' }
         }
       ]
-      return [...menuItems]
-    })
+    }
 
     return {
       appInfo,
-      routes,
-      extensions
+      routes
     }
   }
 })
