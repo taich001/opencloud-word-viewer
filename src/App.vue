@@ -58,6 +58,13 @@ export default defineComponent({
 .office-viewer-app .docx-wrapper {
   background: transparent;
   padding: 1rem 0;
+  /* Das Host-Design faerbt alle p/h1-h6-Elemente per Role-Variablen ein
+     (body,h1..h6,p {color:var(--color-role-on-surface)}). Im Dark-Theme
+     wird das Dokumententext dadurch verblassend hell. Wir shadown die
+     Variablen fuer den Dokument-Subtree -> Text wird schwarz auf Weiss.
+     Explizite Dokumentfarben sind Inline-Styles und gewinnen weiterhin. */
+  --color-role-on-surface: #000;
+  --oc-role-on-surface: #000;
 }
 .office-viewer-app .docx-wrapper > section.docx {
   background: #fff;
