@@ -1,14 +1,20 @@
 <template>
-  <main class="office-viewer-app oc-height-100 oc-width-100">
-    <WordViewer
-      v-if="currentContent"
-      :key="resource?.id"
-      :content="currentContent"
-      :file-name="resource?.name"
-    />
-    <p v-else class="office-viewer-empty">
-      {{ $gettext('Kein Dokumentinhalt verfügbar.') }}
-    </p>
+  <main class="office-viewer-app flex size-full flex-col">
+    <div class="relative flex min-h-0 flex-1">
+      <div class="relative min-w-0 flex-1">
+        <div class="office-viewer-container absolute inset-0 overflow-auto overscroll-contain">
+          <WordViewer
+            v-if="currentContent"
+            :key="resource?.id"
+            :content="currentContent"
+            :file-name="resource?.name"
+          />
+          <p v-else class="office-viewer-empty">
+            {{ $gettext('Kein Dokumentinhalt verfügbar.') }}
+          </p>
+        </div>
+      </div>
+    </div>
   </main>
 </template>
 
@@ -40,9 +46,10 @@ export default defineComponent({
 </script>
 
 <style>
-.office-viewer-app {
-  overflow: auto;
-}
+/* Layout comes from host stylesheet classes (flex size-full flex-col,
+   min-h-0, absolute inset-0, overflow-auto) - same pattern as the built-in
+   pdf-viewer. oc-height-100/oc-width-100 do NOT exist in the host CSS.
+   Only app-specific rules here: */
 .office-viewer-empty {
   padding: 1rem;
   opacity: 0.7;

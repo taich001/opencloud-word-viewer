@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>docx-preview Harness</title>
+<script type="importmap">
+{"imports": {"jszip": "/harness/jszip-shim.js"}}
+</script>
+<script src="/node_modules/.pnpm/jszip@3.10.2/node_modules/jszip/dist/jszip.min.js"></script>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  /* So sieht es im Host aus: App-Viewport mit fester Hoehe */
+  #app-viewport { height: 100vh; display: flex; flex-direction: column; }
+  #app-main { flex: 1; min-height: 0; overflow: auto; }
+</style>
+</head>
+<body>
+<div id="app-viewport">
+  <main id="app-main" class="office-viewer-app">
+    <div id="target"></div>
+  </main>
+</div>
+<script type="module">
+import { renderAsync } from '/node_modules/docx-preview/dist/docx-preview.mjs'
+
+const params = new URLSearchParams(location.search)
+const file = params.get('f') || '/harness/multi-page.docx'
+
+async function run() {
+  const res = await fetch(file)
+  const ab = await res.arrayBuffer()
+  await renderAsync(ab, document.getElementById('target'), undefined, {
+    inWrapper: true, breakPages: true, ignoreWidth: false, ignoreHeight: false,
+    ignoreFonts: false, renderHeaders: true, renderFooters: true,
+    renderFootnotes: true, renderEndnotes: true
+  })
+  // Diagnose-Daten sammeln
+  const sections = document.querySelectorAll('section.docx')
+  const info = {
+    sections: sections.length,
+    heights: Array.from(sections).slice(0, 5).map(s => ({
+      inline: s.getAttribute('style'),
+      computed: getComputedStyle(s).height,
+      scrollHeight: s.scrollHeight,
+      clientHeight: s.clientHeight,
+      overflow: getComputedStyle(s).overflow
+    })),
+    mainScroll: { scrollHeight: document.getElementById('app-main').scrollHeight, clientHeight: document.getElementById('app-main').clientHeight }
+  }
+  window.__diag = info
+  document.title = 'READY ' + JSON.stringify(info).slice(0, 300)
+}
+run().catch(e => { window.__diag = { error: String(e) }; document.title = 'ERROR ' + e })
+</script>
+</body>
+</html>
